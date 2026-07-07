@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Info } from "lucide-react";
 import { SettingsTabs } from "@/components/settings/settings-tabs";
 import { Card, PageTitle, SectionLabel } from "@/components/shared/ui";
-import { agentPermissions } from "@/data/policies";
+import { agentPermissions, lockedPermissions } from "@/data/policies";
 import { useApp } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
@@ -18,6 +18,10 @@ export default function PermissionsPage() {
 
   function setMode(id: string, label: string, mode: "auto" | "manual") {
     if (modes[id] === mode) return;
+    if (mode === "auto" && lockedPermissions.has(id)) {
+      pushToast(`"${label}" always requires a human — this limit is hardcoded`);
+      return;
+    }
     setModes((m) => ({ ...m, [id]: mode }));
     pushToast(
       mode === "auto"

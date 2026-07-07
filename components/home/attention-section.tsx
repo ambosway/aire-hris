@@ -9,12 +9,20 @@ import { fmtCurrency } from "@/lib/utils";
 
 /** "Needs Your Attention" — the core review-and-approve loop. */
 export function AttentionSection() {
-  const { timesheets, pto, expenses, resolveExpense } = useApp();
+  const { timesheets, pto, expenses, resolveExpense, payrollAnomalies, payrollSubmitted } =
+    useApp();
 
   const flaggedTs = timesheets.filter((t) => t.status === "flagged");
   const ptoConflicts = pto.filter((r) => r.status === "needs_review");
   const flaggedExpenses = expenses.filter((x) => x.status === "needs_review");
-  const count = (flaggedTs.length ? 1 : 0) + ptoConflicts.length + flaggedExpenses.length;
+  const openAnomalies = payrollAnomalies.filter(
+    (a) => a.status === "open" && a.severity === "warning"
+  );
+  const count =
+    (flaggedTs.length ? 1 : 0) +
+    ptoConflicts.length +
+    flaggedExpenses.length +
+    (openAnomalies.length && !payrollSubmitted ? 1 : 0);
 
   return (
     <section>
@@ -71,6 +79,27 @@ export function AttentionSection() {
               </div>
             </Card>
           ))}
+
+          {openAnomalies.length > 0 && !payrollSubmitted && (
+            <Card accent="warning" className="flex flex-col">
+              <div className="flex items-start justify-between gap-2">
+                <h3 className="text-base font-medium text-aire-midnight">Payroll pre-flight</h3>
+                <Badge variant="warning">Needs Review</Badge>
+              </div>
+              <p className="mt-2 flex-1 text-sm text-aire-slate">
+                {openAnomalies.length} pay anomal{openAnomalies.length === 1 ? "y" : "ies"} flagged
+                before Wednesday&apos;s run — a gross-pay spike and an unverified direct deposit.
+              </p>
+              <div className="mt-4">
+                <Link
+                  href="/payroll"
+                  className="inline-flex items-center gap-1 text-sm font-medium text-aire-primary hover:underline"
+                >
+                  Review <ArrowRight size={14} strokeWidth={2} />
+                </Link>
+              </div>
+            </Card>
+          )}
 
           {flaggedExpenses.map((x) => (
             <Card key={x.id} accent="warning" className="flex flex-col">

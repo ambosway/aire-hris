@@ -8,12 +8,15 @@ import { timesheetStats, payPeriod } from "@/data/timesheets";
 
 /** The hero card: the agent reports what it did overnight, in first person. */
 export function AgentBriefing() {
-  const { timesheets, pto, expenses } = useApp();
+  const { timesheets, pto, expenses, payrollAnomalies, payrollSubmitted } = useApp();
 
   const flagged = timesheets.filter((t) => t.status === "flagged").length;
   const ptoFlagged = pto.filter((r) => r.status === "needs_review").length;
   const expFlagged = expenses.filter((x) => x.status === "needs_review").length;
-  const allClear = flagged + ptoFlagged + expFlagged === 0;
+  const anomalies = payrollAnomalies.filter(
+    (a) => a.status === "open" && a.severity === "warning"
+  ).length;
+  const allClear = flagged + ptoFlagged + expFlagged + anomalies === 0;
 
   return (
     <div className="animate-fade-up rounded-xl border-l-[3px] border-l-aire-agent bg-aire-agent-soft p-6">
@@ -49,6 +52,15 @@ export function AgentBriefing() {
             : "The flagged PTO request has been resolved."}{" "}
           {expFlagged > 0 &&
             "One expense from Tom H. ($847) is over your auto-approval limit and waiting on you."}
+        </p>
+        <p>
+          {payrollSubmitted
+            ? "Wednesday's payroll run is submitted — employees are paid Friday."
+            : anomalies > 0
+              ? `I pre-flighted Wednesday's payroll run: ${anomalies} pay anomal${anomalies === 1 ? "y" : "ies"} need${anomalies === 1 ? "s" : ""} a decision before you submit.`
+              : "Wednesday's payroll run passed pre-flight and is ready to submit."}{" "}
+          On benefits: 11 employees still have no medical election ahead of the Jul 15 enrollment
+          window — reminders are scheduled.
         </p>
       </div>
 

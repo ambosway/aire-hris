@@ -6,11 +6,13 @@ import {
   Bell,
   CalendarCheck,
   ChevronDown,
+  Clock,
+  HeartHandshake,
   Lightbulb,
   Receipt,
   Search,
   Shield,
-  Clock,
+  Wallet,
 } from "lucide-react";
 import { Badge, Card, PageTitle } from "@/components/shared/ui";
 import { AgentZap } from "@/components/agent/bits";
@@ -26,6 +28,8 @@ const TYPE_META: Record<AgentActionType, { label: string; icon: typeof Clock }> 
   compliance: { label: "Compliance", icon: Shield },
   insight: { label: "Insights", icon: Lightbulb },
   report: { label: "Reports", icon: BarChart3 },
+  payroll: { label: "Payroll", icon: Wallet },
+  benefits: { label: "Benefits", icon: HeartHandshake },
 };
 
 const DAY_LABELS: Record<string, string> = {

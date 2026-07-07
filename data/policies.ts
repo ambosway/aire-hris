@@ -80,6 +80,16 @@ export const agentPermissions: PermissionGroup[] = [
     ],
   },
   {
+    group: "Payroll & Benefits",
+    items: [
+      { id: "perm_payroll_qa", label: "Run payroll pre-flight checks", mode: "auto" },
+      { id: "perm_payroll_flag", label: "Flag pay anomalies", mode: "auto" },
+      { id: "perm_submit_payroll", label: "Submit payroll", mode: "manual" },
+      { id: "perm_benefits_remind", label: "Send benefits enrollment reminders", mode: "auto" },
+      { id: "perm_qle", label: "Process qualifying life event changes", mode: "manual" },
+    ],
+  },
+  {
     group: "Reports",
     items: [
       { id: "perm_gen_reports", label: "Generate reports on request", mode: "auto" },
@@ -88,3 +98,6 @@ export const agentPermissions: PermissionGroup[] = [
     ],
   },
 ];
+
+/** Permissions that can never be flipped to Auto — hardcoded human-only actions. */
+export const lockedPermissions = new Set(["perm_submit_payroll"]);

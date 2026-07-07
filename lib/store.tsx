@@ -14,6 +14,7 @@ import type {
   ChatMessage,
   Expense,
   HandledItem,
+  PayrollAnomaly,
   PTORequest,
   Timesheet,
   Toast,
@@ -22,6 +23,7 @@ import { timesheets as seedTimesheets } from "@/data/timesheets";
 import { ptoRequests as seedPto } from "@/data/pto-requests";
 import { expenses as seedExpenses } from "@/data/expenses";
 import { notifications as seedNotifications } from "@/data/notifications";
+import { payrollAnomalies as seedAnomalies } from "@/data/payroll";
 import { answerQuery } from "@/lib/agent-brain";
 import { uid } from "@/lib/utils";
 
@@ -61,10 +63,19 @@ interface AppStore {
   agentTyping: boolean;
   searchOpen: boolean;
 
+  payrollAnomalies: PayrollAnomaly[];
+  payrollSubmitted: boolean;
+  benefitsRemindersSent: boolean;
+  qleResolved: Record<string, string>;
+
   resolveTimesheet: (id: string, resolution: string, toast: string) => void;
   approveAllAndSync: () => void;
   resolvePto: (id: string, action: "approve" | "approve_modified" | "decline") => void;
   resolveExpense: (id: string, action: "approve" | "decline") => void;
+  resolvePayrollAnomaly: (id: string, resolution: string, toast: string) => void;
+  submitPayroll: () => void;
+  sendBenefitsReminders: () => void;
+  resolveQle: (id: string, resolution: string, toast: string) => void;
   pushToast: (message: string) => void;
   setChatOpen: (open: boolean) => void;
   sendChat: (text: string) => void;
@@ -82,6 +93,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [notifications, setNotifications] = useState<AppNotification[]>(seedNotifications);
   const [toasts, setToasts] = useState<Toast[]>([]);
   const [payrollSynced, setPayrollSynced] = useState(false);
+
+  const [payrollAnomalies, setPayrollAnomalies] = useState<PayrollAnomaly[]>(seedAnomalies);
+  const [payrollSubmitted, setPayrollSubmitted] = useState(false);
+  const [benefitsRemindersSent, setBenefitsRemindersSent] = useState(false);
+  const [qleResolved, setQleResolved] = useState<Record<string, string>>({});
 
   const [chatOpen, setChatOpen] = useState(false);
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>([greeting]);
@@ -165,6 +181,38 @@ export function AppProvider({ children }: { children: ReactNode }) {
     [pushToast, addHandled]
   );
 
+  const resolvePayrollAnomaly = useCallback(
+    (id: string, resolution: string, toast: string) => {
+      setPayrollAnomalies((xs) =>
+        xs.map((x) => (x.id === id ? { ...x, status: "resolved" as const, resolution } : x))
+      );
+      pushToast(toast);
+      addHandled(resolution);
+    },
+    [pushToast, addHandled]
+  );
+
+  const submitPayroll = useCallback(() => {
+    setPayrollSubmitted(true);
+    pushToast("✅ Payroll submitted — funds draft Thursday, pay date Fri, Jul 10");
+    addHandled("Submitted payroll for pay date Jul 10");
+  }, [pushToast, addHandled]);
+
+  const sendBenefitsReminders = useCallback(() => {
+    setBenefitsRemindersSent(true);
+    pushToast("✅ Enrollment reminders sent to 11 employees");
+    addHandled("Benefits enrollment reminders sent (11 employees)", "agent");
+  }, [pushToast, addHandled]);
+
+  const resolveQle = useCallback(
+    (id: string, resolution: string, toast: string) => {
+      setQleResolved((m) => ({ ...m, [id]: resolution }));
+      pushToast(toast);
+      addHandled(resolution);
+    },
+    [pushToast, addHandled]
+  );
+
   const sendChat = useCallback((text: string) => {
     const trimmed = text.trim();
     if (!trimmed) return;
@@ -197,6 +245,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
       notifications,
       toasts,
       payrollSynced,
+      payrollAnomalies,
+      payrollSubmitted,
+      benefitsRemindersSent,
+      qleResolved,
       chatOpen,
       chatMessages,
       agentTyping,
@@ -205,6 +257,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
       approveAllAndSync,
       resolvePto,
       resolveExpense,
+      resolvePayrollAnomaly,
+      submitPayroll,
+      sendBenefitsReminders,
+      resolveQle,
       pushToast,
       setChatOpen,
       sendChat,
@@ -213,8 +269,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }),
     [
       timesheets, pto, expenses, handled, notifications, toasts, payrollSynced,
+      payrollAnomalies, payrollSubmitted, benefitsRemindersSent, qleResolved,
       chatOpen, chatMessages, agentTyping, searchOpen,
       resolveTimesheet, approveAllAndSync, resolvePto, resolveExpense,
+      resolvePayrollAnomaly, submitPayroll, sendBenefitsReminders, resolveQle,
       pushToast, sendChat, markNotificationsRead,
     ]
   );

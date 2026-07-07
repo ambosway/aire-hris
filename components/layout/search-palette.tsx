@@ -2,7 +2,18 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { BarChart3, Clock, FileText, Home, Search, Settings, User, Users } from "lucide-react";
+import {
+  BarChart3,
+  Clock,
+  FileText,
+  HeartHandshake,
+  Home,
+  Search,
+  Settings,
+  User,
+  Users,
+  Wallet,
+} from "lucide-react";
 import { useApp } from "@/lib/store";
 import { employees } from "@/data/employees";
 import { reportDefs } from "@/data/reports";
@@ -21,6 +32,8 @@ const PAGES: Result[] = [
   { key: "p_home", label: "Home", detail: "Agent briefing", href: "/", icon: Home, group: "Pages" },
   { key: "p_time", label: "Time & Attendance", detail: "Timesheets, PTO, schedule", href: "/time", icon: Clock, group: "Pages" },
   { key: "p_people", label: "People", detail: "Employee directory", href: "/people", icon: Users, group: "Pages" },
+  { key: "p_payroll", label: "Payroll", detail: "Pre-flight QA & pay runs", href: "/payroll", icon: Wallet, group: "Pages" },
+  { key: "p_benefits", label: "Benefits", detail: "Plans & enrollment", href: "/benefits", icon: HeartHandshake, group: "Pages" },
   { key: "p_reports", label: "Reports", detail: "Ask Aire anything", href: "/reports", icon: BarChart3, group: "Pages" },
   { key: "p_agent", label: "Agent Log", detail: "Full audit trail", href: "/agent", icon: FileText, group: "Pages" },
   { key: "p_settings", label: "Settings", detail: "Policies & agent permissions", href: "/settings", icon: Settings, group: "Pages" },

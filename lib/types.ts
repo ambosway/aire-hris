@@ -102,7 +102,9 @@ export type AgentActionType =
   | "reminder"
   | "compliance"
   | "insight"
-  | "report";
+  | "report"
+  | "payroll"
+  | "benefits";
 
 export interface AgentLogEntry {
   id: string;
@@ -134,6 +136,49 @@ export interface ReportDef {
   name: string;
   category: "Payroll" | "People" | "Time" | "Pay" | "Benefits" | "Finance" | "Compliance";
   description: string;
+}
+
+/* ---- Payroll ---- */
+
+export interface PayrollAnomaly {
+  id: string;
+  employeeId?: string;
+  severity: "warning" | "info";
+  title: string;
+  detail: string;
+  agentNote: string;
+  primaryAction: string;
+  secondaryAction?: string;
+  status: "open" | "resolved";
+  resolution?: string;
+}
+
+export interface PayrollRunHistoryEntry {
+  payDate: string;
+  period: string;
+  gross: number;
+  status: "Paid";
+}
+
+/* ---- Benefits ---- */
+
+export interface BenefitPlan {
+  id: string;
+  name: string;
+  category: "Medical" | "Dental" | "Vision" | "Retirement";
+  enrolled: number;
+  eligible: number;
+  employeeMonthly: string; // display string, e.g. "$185/mo"
+  employerMonthly: number; // dollars/mo per enrollee (for cost chart)
+  note?: string;
+}
+
+export interface BenefitsEnrollmentRow {
+  employeeId: string;
+  medical: "PPO 500" | "HDHP + HSA" | "Waived" | "Not yet eligible";
+  dental: boolean;
+  vision: boolean;
+  deferral: number | null; // 401(k) % or null
 }
 
 /* ---- Agent responses (chat + conversational BI) ---- */

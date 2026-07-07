@@ -126,6 +126,53 @@ export const agentLog: AgentLogEntry[] = [
     status: "done",
   },
 
+  {
+    id: "log_711",
+    timestamp: "2026-07-07T06:20:00",
+    type: "payroll",
+    title: "Ran payroll pre-flight QA (14 checks)",
+    details: [
+      "Pay period Jun 22 – Jul 5 · Gross ~$168K · Pay date Fri, Jul 10",
+      "12 checks passed · 2 anomalies flagged for review",
+      "Policy: agent prepares payroll but never submits it",
+    ],
+    status: "done",
+  },
+  {
+    id: "log_712",
+    timestamp: "2026-07-07T06:22:00",
+    type: "payroll",
+    title: "Flagged pay anomaly: Jake Thompson gross +30%",
+    details: [
+      "This run $3,750 vs 6-run average $2,885",
+      "Driver: 16 hrs overtime premium (non-exempt)",
+    ],
+    status: "awaiting_review",
+  },
+  {
+    id: "log_713",
+    timestamp: "2026-07-07T06:22:00",
+    type: "payroll",
+    title: "Flagged unverified direct deposit: Ben Rowe",
+    details: [
+      "Bank account changed Jun 30 · Prenote clears Jul 9 (after cutoff)",
+      "Recommendation: paper check for this run only",
+    ],
+    status: "awaiting_review",
+  },
+  {
+    id: "log_714",
+    timestamp: "2026-07-07T06:25:00",
+    type: "benefits",
+    title: "Benefits: 11 employees have no medical election",
+    details: [
+      "Open enrollment opens Jul 15 · Materials sent Jul 3",
+      "Reminders scheduled for Jul 8 and Jul 14",
+      "1 qualifying life event pending: Maria Santos (window closes Jul 20)",
+    ],
+    status: "done",
+  },
+
   // ---- Mon Jul 6 ----
   {
     id: "log_601",

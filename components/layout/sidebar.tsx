@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BarChart3, Bot, Clock, Home, Settings, Users } from "lucide-react";
+import { BarChart3, Bot, Clock, HeartHandshake, Home, Settings, Users, Wallet } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const NAV = [
@@ -10,6 +10,8 @@ const NAV = [
   { divider: true },
   { href: "/time", label: "Time & Attendance", icon: Clock },
   { href: "/people", label: "People", icon: Users },
+  { href: "/payroll", label: "Payroll", icon: Wallet },
+  { href: "/benefits", label: "Benefits", icon: HeartHandshake },
   { href: "/reports", label: "Reports", icon: BarChart3 },
   { divider: true },
   { href: "/agent", label: "Agent Log", icon: Bot },

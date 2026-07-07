@@ -2,6 +2,8 @@ import type { AgentBlock } from "@/lib/types";
 import { employees, getEmployee, headcountByDepartment } from "@/data/employees";
 import { monthlyMetrics, quarterOT } from "@/data/reports";
 import { ptoRequests, outThisWeek } from "@/data/pto-requests";
+import { payrollRun } from "@/data/payroll";
+import { benefitPlans, employerMonthlyCost, enrollmentWindow } from "@/data/benefits";
 import { fmtCurrency, fullName } from "@/lib/utils";
 
 /**
@@ -143,6 +145,52 @@ export function answerQuery(raw: string): AgentBlock[] {
         kind: "text",
         text: "Total base payroll for Sales is about $538K/yr, excluding commissions.",
       },
+    ];
+  }
+
+  // Payroll totals / current run
+  if (/payroll|pay run/.test(q) && /(total|cost|gross|how much|run|net)/.test(q)) {
+    return [
+      {
+        kind: "text",
+        text: `This run (${payrollRun.periodLabel}) grosses ${fmtCurrency(payrollRun.grossTotal)}. Here's the breakdown:`,
+      },
+      {
+        kind: "table",
+        columns: ["Line", "Amount"],
+        rows: [
+          ["Gross pay (incl. reimbursements)", fmtCurrency(payrollRun.grossTotal)],
+          ["Employee taxes withheld", `−${fmtCurrency(payrollRun.employeeTaxes)}`],
+          ["Net pay to employees", fmtCurrency(payrollRun.netPay)],
+          ["Employer taxes & benefits", fmtCurrency(payrollRun.employerTaxes + payrollRun.benefitsPerRun)],
+          ["Total cost of this run", fmtCurrency(payrollRun.totalCost)],
+        ],
+      },
+      {
+        kind: "text",
+        text: "I've run pre-flight QA — 2 anomalies are waiting on you before you submit (due Wed, 5 PM).",
+      },
+      { kind: "links", links: [{ label: "Open Payroll", href: "/payroll" }] },
+    ];
+  }
+
+  // Benefits / enrollment
+  if (/benefit|enroll|medical|dental|vision|401/.test(q)) {
+    return [
+      {
+        kind: "text",
+        text: `Open enrollment opens ${enrollmentWindow.opens} and closes ${enrollmentWindow.closes}. Current enrollment:`,
+      },
+      {
+        kind: "table",
+        columns: ["Plan", "Enrolled", "Employee cost"],
+        rows: benefitPlans.map((p) => [p.name, `${p.enrolled} of ${p.eligible}`, p.employeeMonthly]),
+      },
+      {
+        kind: "text",
+        text: `${enrollmentWindow.noElectionCount} employees have no medical election — I'll remind them Jul 8 and Jul 14. Employer cost is ${fmtCurrency(employerMonthlyCost)}/mo across all plans. One QLE is pending: Maria Santos (window closes Jul 20).`,
+      },
+      { kind: "links", links: [{ label: "Open Benefits", href: "/benefits" }] },
     ];
   }
 
