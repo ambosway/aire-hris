@@ -1,36 +1,53 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Aire — Your AI HR Operations Team
 
-## Getting Started
+Demo-ready MVP of an **agentic HR operations platform**: an AI agent reviews timesheets,
+approves PTO, flags exceptions, and answers questions about your HR data — you supervise.
 
-First, run the development server:
+Built from the MVP product spec (Jul 7, 2026). All data is seeded/mocked — no live HRIS
+connection. The demo company is **Meridian Property Group** (70 employees, Indianapolis).
+
+## Quick start
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev        # http://localhost:3000
+npm run build      # production build (deploys cleanly to Vercel)
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## The 5-minute demo flow
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+1. **Home** — the Agent Briefing: 53 timesheets reviewed overnight, 47 auto-approved, 6 flagged.
+2. **Timesheets** — open Sarah Martinez's flagged card, click **Accept 8.0 hrs**. Card collapses, toast confirms.
+3. **PTO Requests** — Mike Chen's coverage conflict. Click **Approve Jul 22–25** (the agent's suggested fix).
+4. **⌘J** — ask the chat panel: *"What did we spend on overtime last quarter?"* → answer + chart.
+5. **Settings → Policies / Agent Permissions** — the rules that govern the agent, and the hardcoded limits.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Keyboard: **⌘K** global search · **⌘J** agent chat.
 
-## Learn More
+## Structure
 
-To learn more about Next.js, take a look at the following resources:
+```
+app/                  # Next.js App Router pages (13 routes)
+components/
+  layout/             # Top bar, sidebar, agent chat panel, ⌘K palette, app shell
+  home/               # Agent briefing, attention cards, handled feed, upcoming
+  time/               # Timesheet cards, PTO cards, schedule grid, tabs
+  reports/            # Conversational BI (Ask Aire)
+  settings/           # Settings sub-nav
+  shared/             # Card, Badge, Button, DataTable, EmptyState, charts (Recharts)
+  agent/              # Agent avatar, ⚡ badges, typing dots, response block renderer
+data/                 # All seeded data: 70 employees, 53 timesheets, PTO, expenses,
+                      # agent activity log, policies, reports, notifications
+lib/
+  store.tsx           # Client state (approvals, toasts, chat) — React Context
+  agent-brain.ts      # Mock conversational BI: pattern-matches questions → data + charts
+  types.ts            # Domain types
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Notes
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- **Stack:** Next.js 16 (App Router, Turbopack) · Tailwind CSS v4 · Recharts · Lucide icons · Inter + JetBrains Mono.
+- State lives in memory (React Context). Refreshing the page resets the demo — handy between run-throughs.
+- The chat/BI responses are pattern-matched against seed data (`lib/agent-brain.ts`). Swapping in a real
+  LLM later means replacing one function (`answerQuery`) with an API call that has the seeded data as context.
+- Agent actions are always marked with the purple ⚡ — human actions never are. That distinction is the product.
