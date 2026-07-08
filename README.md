@@ -51,6 +51,15 @@ lib/
   types.ts            # Domain types
 ```
 
+## Deploys
+
+Hosted at https://aire-hris-production.up.railway.app (password-protected).
+Deploys are **automatic**: a watcher on the Mac Studio
+(`~/bin/aire-hris-autodeploy.sh`, launchd job `com.aire.hris.autodeploy`)
+checks GitHub `main` every 5 minutes and runs `railway up` when it moves.
+Push to `main` and the demo updates itself within ~6 minutes.
+Log: `~/Library/Logs/aire-hris-autodeploy.log` on the Studio.
+
 ## Notes
 
 - **Stack:** Next.js 16 (App Router, Turbopack) · Tailwind CSS v4 · Recharts · Lucide icons · Inter + JetBrains Mono.
